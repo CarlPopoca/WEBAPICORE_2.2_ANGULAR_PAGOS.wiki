@@ -1,0 +1,126 @@
+
+Abra un cmd y dirijase a la carpeta contenedora del proyecto de Angular y de la WEB API de Pagos, y ejecute los
+siguientes comandos para crear el proyecto:
+
+	ng new WEBANGULARPAGOS
+	
+Para la pregunta Would you like to add Angular routing? escriba N
+	
+Enfoque sobre la palabra CSS(debe estar en color) y presione Enter.
+
+Abra el proyecto con Visual Studio y seleccione la carpeta que tiene el código.
+
+Abra un CMD, posicionese en la carpeta del codigo y ejecute el siguiente comando para desplegar la aplicación en un 
+Navegador:
+
+	ng serve --o
+
+Entre a la URL https://getbootstrap.com/ y de clic en GET STARTED para copiar los estilos CSS, y peguele dentro del head del Index.html del proyecto:
+
+	<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css" integrity="sha384-ggOyR0iXCbMQv3Xipma34MD+dH/1fQ784/j6cY/iJTQUOhcWr7x9JvoRxT2MZw1T" crossorigin="anonymous">
+
+	Nota: Es el que se copio para el proyecto pero puede cambiar la versión, se recomienda seguir este paso
+
+Entre a la URL  https://getbootstrap.com/ y de clic en GET STARTED para copiar las refrencias de Javascript JS y peguela dentro de body del Index.html del proyecto:
+
+	<script src="https://code.jquery.com/jquery-3.3.1.slim.min.js" integrity="sha384-q8i/X+965DzO0rT7abK41JStQIAqVgRVzpbzo5smXKp4YfRvH+8abtTE1Pi6jizo" crossorigin="anonymous"></script>
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.7/umd/popper.min.js" integrity="sha384-UO2eT0CpHqdSJQ6hJty5KVphtPhzWj9WO1clHTMGa3JDZwrnQq4sF86dIHNDz0W1" crossorigin="anonymous"></script>
+	<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.min.js" integrity="sha384-JjSmVgyd0p3pXB1rRibZUAYoIIy6OrQ6VrjIEaFf/nJGzIxFDsf4x0xIM+B07jRM" crossorigin="anonymous"></script>
+
+Ir a la pagina https://fontawesome.com/, dar clic en Start for Free, registrarse con un correo, confirmar y copiar la url:
+
+	<script src="https://kit.fontawesome.com/0b95cc6071.js"></script>
+
+	Nota:Puede variar según la versión que manejen, se recomienda seguir este paso.
+
+Abra un CMD, posicionese en la ruta del proyecto y ejecute los siguientes comandos para crear las rutas de los componentes que contendran el código del CRUD.
+
+Generar el componente principal:
+	
+	ng g c pago-detalles
+	
+	Nota: Elimine los archivos pagos-detalles.component.css y pagos-detalles.component.spec.ts
+
+Generar el detalle del componente:
+	
+	ng g c pago-detalles/pago-detalle
+	
+	Nota: Elimine los archivos pago-detalle.component.css y pago-detalle.component.spec.ts
+
+Generar el componente que mostrara la lista de pagos:
+
+	ng g c pago-detalles/pago-detalle-lista
+	
+	Nota: Elimine los archivos pago-detalle-lista.component.css y pago-detalle-lista.component.spec.ts
+
+Generar el servicio:
+
+	ng g s shared/pago-detalle
+
+	Nota: Elimine el archivo pagos-detalle.service.spec.ts
+
+Generar el Model:
+		
+	ng g cl shared/pago-detalle --type=model
+
+	Nota: Elimine el archivo pagos-detalle.model.spec.ts
+
+Elimine el archivo app.component.css y app.component.spec.ts porque no se necesitan.
+
+Modifique el archivo app.component.ts y modifique styles:[], quedara el contenido de la siguiente manera:
+
+	import { Component } from '@angular/core';
+
+
+	@Component({
+  selector: 'app-root',
+  
+			templateUrl: './app.component.html',
+ 
+			 styleUrls: []
+})
+
+	export class AppComponent {
+  title = 'WEBANGULARPAGOS';
+}
+
+		
+Agregue los atributos de la Clase PagosDetalle en el archivo pago-detalle.model, quedara de la siguiente manera:
+	
+	export class PagoDetalle {
+  
+		Id: number;
+  
+		PropietarioTarjeta: string;
+  
+		NumeroTarjeta: string;
+  		FechaExpiracion: string;
+  CVV: string;
+
+	}
+
+
+Entre a la URL https://www.npmjs.com y realice los siguientes pasos:
+
+	a) En el buscador introduzca ngx-toastr y pulse el botón buscar
+	b) De clic ngx-toastr y copie el comando de la sección de Install
+		npm install ngx-toastr --save
+	c) En un cmd posicionese en la url del proyecto de Angular y ejecute el comando copiado
+
+Vaya a la URL https://www.npmjs.com/package/ngx-toastr y siga los siguientes pasos.
+	
+Del paso 2 copie los imports de ngx-toastr y angular/platform-browser/animations, y peguelos en el archivo app.module.ts 
+debajo de las importaciones de librerias :
+	
+	import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
+	import { ToastrModule } from 'ngx-toastr';	
+	
+En la sección de Imports añada lo siguiente:
+
+	imports: [
+    	   BrowserModule,
+   	   FormsModule,
+    	   HttpClientModule,
+    	   BrowserAnimationsModule,
+           ToastrModule.forRoot()
+  	]
