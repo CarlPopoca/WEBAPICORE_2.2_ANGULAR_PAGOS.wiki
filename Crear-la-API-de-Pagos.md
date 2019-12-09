@@ -1,0 +1,191 @@
+
+Crear un proyecto ASP NET Core 2.2 con la plantilla API.
+
+Creado el proyecto agregue una carpeta con nombre Models y agregar una Clase con nombre PagosDBContext para sea la clase que nos permitira enlazarlas los Modelos
+con la Base de Datos.
+
+Ir a Herramientas >Administrador de Paquetes Nuget y dar clic en la opción Administrar paquetes Nuget para la Solución.
+
+	a) De clic en Examinar y escriba Microsoft.EntityFrameworkCore, seleccione la ultima versión estable  y de clic en el botón Install.
+	b) De clic en Examinar y escriba Microsoft.AspNetCore.Cors, seleccione la ultima versión estable  y de clic en el botón Install.
+
+Agregue la clase PagoDetalle dentro de la Carpeta Models y anexe lo siguiente:
+
+	public class PagoDetalle
+	    {
+        	[Key]
+	        public int Id { get; set; }
+	        [Required]
+        	[Column(TypeName="nvarchar(100)")]
+        	public string PropietarioTarjeta { get; set; }
+        	[Required]
+        	[Column(TypeName = "nvarchar(16)")]
+        	public string NumeroTarjeta { get; set; }
+        	// MM/YY
+        	[Required]
+        	[Column(TypeName = "nvarchar(5)")]
+        	public string FechaExpiracion { get; set; }
+        	[Required]
+        	[Column(TypeName = "nvarchar(3)")]
+        	public string CVV { get; set; }
+   	 }
+
+
+Agregue los siguiente a la clase PagosDBContext (Control + . hace que el IDE le proporcione la librería recomendada)
+
+	public class PagosDBContext:DbContext
+        {
+           public PagosDBContext(DbContextOptions<PagosDBContext> options) : base(options)
+           {
+           }
+           public DbSet<PagoDetalle> PagoDetalle { get; set; }
+        }
+
+En el archivo appsettings.json agregue lo siguiente para la cadena de Conexión.
+
+	"ConnectionStrings": {
+	    "PagosConnection": "Server=201701839-POAC\\SQLEXPRESS;Database=PagosDB;Trusted_Connection=True;MultipleActiveResultSets=true;"
+  	}
+
+En el archivo Startup.cs en el metodo ConfigureServices agregue lo siguiente:
+
+        public void ConfigureServices(IServiceCollection services)
+        {
+            services.AddMvc()
+                .SetCompatibilityVersion(CompatibilityVersion.Version_2_2)
+                .AddJsonOptions(Options=> {
+                    //Se anula que la serialización de keys( keys son las propiedades de una clase) de json convierta las primeras letras 
+                    //en minuscula para que sea igual al de la clase.
+                    var resolver = Options.SerializerSettings.ContractResolver;
+                    if (resolver != null)
+                    {
+                        (resolver as DefaultContractResolver).NamingStrategy = null;
+                    }
+                        
+                });;
+            services.AddDbContext<PagosDBContext>(options => options.UseSqlServer(Configuration.GetConnectionString("PagosConnection")));
+	    //Directiva del mismo origen, impide que un sitio malintencionado lea datos confidenciales. 
+	    services.AddCors();
+        }
+
+En el archivo Startup.cs en el metodo Configure agregue lo siguiente:
+
+	public void Configure(IApplicationBuilder app, IHostingEnvironment env)
+        {
+            if (env.IsDevelopment())
+            {
+                app.UseDeveloperExceptionPage();
+            }
+            else
+            {
+                // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
+                app.UseHsts();
+            }
+            //Se agrega que sitios pueden consumir los servicios y metodos que contenga la API
+            app.UseCors(options => options.WithOrigins("http://localhost:4200"));
+            app.UseHttpsRedirection();
+            app.UseMvc();
+        }
+
+Ir a Herramientas >Administrador de Paquetes Nuget y de clic en la copción Consola del Administrador de paquetes y ejecute los siguientes
+comandos para hacer la migración de las clases a la Base de Datos.
+
+	Add-Migration "Initial Create"
+
+	Update-Database
+
+De clic derecho sobre la carpeta Controller>Agregar>Controlador y de clic sobre la opción Controlador de API con acciones que usan EntityFramework
+
+	a) Seleccione la clase PagosDetalle de la carpeta Models
+	b) Seleccione el contexto de datos PagosDBContext
+	c) Escriba como nombre de controlador PagosDetalleController
+
+El codigo que se generara automaticamente se parecera al siguiente:
+	
+	[Route("api/[controller]")]
+    	[ApiController]
+    	public class PagoDetalleController : ControllerBase
+    	{
+           private readonly PagosDBContext _context;
+
+           public PagoDetalleController(PagosDBContext context)
+           {
+               _context = context;
+           }
+
+           // GET: api/PagosDetalle
+           [HttpGet]
+           public async Task<ActionResult<IEnumerable<PagoDetalle>>> GetPagosDetalles()
+           {  
+              return await _context.PagoDetalle.ToListAsync();
+           }
+
+           // GET: api/PagosDetalle/5
+           [HttpGet("{id}")]
+           public async Task<ActionResult<PagoDetalle>> GetPagosDetalle(int id)
+           {
+              var pagosDetalle = await _context.PagoDetalle.FindAsync(id);
+              if (pagosDetalle == null)
+              {
+                 return NotFound();
+              }
+              return pagosDetalle;
+           }
+
+           // PUT: api/PagosDetalle/5
+           [HttpPut("{id}")]
+           public async Task<IActionResult> PutPagosDetalle(int id, PagoDetalle pagosDetalle)
+           {
+              if (id != pagosDetalle.Id)
+              {
+                 return BadRequest();
+              }
+              _context.Entry(pagosDetalle).State = EntityState.Modified;
+              try
+              {
+                 await _context.SaveChangesAsync();
+              }
+              catch (DbUpdateConcurrencyException)
+              {
+                 if (!PagosDetalleExists(id))
+                 {
+                    return NotFound();
+                 }
+                else
+                {
+                    throw;
+                }
+              }
+              return NoContent();
+           }
+
+           // POST: api/PagosDetalle
+           [HttpPost]
+           public async Task<ActionResult<PagoDetalle>> PostPagosDetalle(PagoDetalle pagosDetalle)
+           {
+              _context.PagoDetalle.Add(pagosDetalle);
+              await _context.SaveChangesAsync();
+              return CreatedAtAction("GetPagosDetalle", new { id = pagosDetalle.Id }, pagosDetalle);
+           }
+
+           // DELETE: api/PagosDetalle/5
+           [HttpDelete("{id}")]
+           public async Task<ActionResult<PagoDetalle>> DeletePagosDetalle(int id)
+           {
+              var pagosDetalle = await _context.PagoDetalle.FindAsync(id);
+              if (pagosDetalle == null)
+              {
+                 return NotFound();
+              }
+              _context.PagoDetalle.Remove(pagosDetalle);
+              await _context.SaveChangesAsync();
+              return pagosDetalle;
+           }
+
+           private bool PagosDetalleExists(int id)
+           {
+              return _context.PagoDetalle.Any(e => e.Id == id);
+           }
+	}
+
+	
