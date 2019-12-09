@@ -78,7 +78,6 @@ En el archivo Startup.cs en el metodo Configure agregue lo siguiente:
             }
             else
             {
-                // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
                 app.UseHsts();
             }
             //Se agrega que sitios pueden consumir los servicios y metodos que contenga la API
