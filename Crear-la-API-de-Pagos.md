@@ -61,7 +61,6 @@ En el archivo Startup.cs en el metodo ConfigureServices agregue lo siguiente:
                     {
                         (resolver as DefaultContractResolver).NamingStrategy = null;
                     }
-                        
                 });
             services.AddDbContext<PagosDBContext>(options => options.UseSqlServer(Configuration.GetConnectionString("PagosConnection")));
 	    //Directiva del mismo origen, impide que un sitio malintencionado lea datos confidenciales. 
@@ -186,5 +185,3 @@ El codigo que se generara automaticamente se parecera al siguiente:
               return _context.PagoDetalle.Any(e => e.Id == id);
            }
 	}
-
-	
