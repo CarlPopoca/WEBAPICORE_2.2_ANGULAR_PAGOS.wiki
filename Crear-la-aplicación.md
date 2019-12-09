@@ -73,32 +73,25 @@ Modifique el archivo app.component.ts y modifique styles:[], quedara el contenid
 
 
 	@Component({
-  selector: 'app-root',
-  
-			templateUrl: './app.component.html',
- 
-			 styleUrls: []
-})
+	   selector: 'app-root',
+	   templateUrl: './app.component.html',
+	   styleUrls: []
+        })
 
 	export class AppComponent {
-  title = 'WEBANGULARPAGOS';
-}
+           title = 'WEBANGULARPAGOS';
+        }
 
 		
 Agregue los atributos de la Clase PagosDetalle en el archivo pago-detalle.model, quedara de la siguiente manera:
 	
 	export class PagoDetalle {
-  
 		Id: number;
-  
 		PropietarioTarjeta: string;
-  
 		NumeroTarjeta: string;
   		FechaExpiracion: string;
-  CVV: string;
-
+                CVV: string;
 	}
-
 
 Entre a la URL https://www.npmjs.com y realice los siguientes pasos:
 
